@@ -21,7 +21,8 @@ that doesn't contain newlines. It can be accessed using the "%l" sequence in a
 format string.
 
 If the _Esc_ key is pressed, selection is cancelled. If the _Space_ key is
-held, the selection is moved instead of being resized.
+held, the selection is moved instead of being resized. If the _Return_ key is 
+pressed, the entire focused screen will be selected.
 
 # OPTIONS
 

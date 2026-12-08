@@ -91,6 +91,7 @@ struct slurp_seat {
   struct wl_list link; // slurp_state::seats
 
   // keyboard:
+  struct wl_surface *focused_surface;
   struct wl_keyboard *wl_keyboard;
 
   // selection (pointer/touch):

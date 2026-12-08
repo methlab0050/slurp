@@ -239,6 +239,33 @@ static void handle_selection_cancelled(struct slurp_seat *seat) {
 	state->running = false;
 }
 
+static void handle_selection_full(struct slurp_seat *seat) {
+	struct slurp_state *state = seat->state;
+	struct slurp_output *focused_output = NULL;
+
+	struct slurp_output *output;
+	wl_list_for_each(output, &state->outputs, link) {
+		// find the focused output (if there is one)
+		if (output->surface == seat->focused_surface) {
+			focused_output = output;
+		}
+	}
+
+	if (focused_output) {
+		output = focused_output;
+	}
+	struct slurp_box *logical_geometry = &output->logical_geometry;
+	state->result.width = logical_geometry->width;
+	state->result.height = logical_geometry->height;
+	state->result.x = logical_geometry->x;
+	state->result.y = logical_geometry->y;
+
+	seat->pointer_selection.has_selection = true;
+	seat->touch_selection.has_selection = true;
+	state->resizing_selection = false;
+	state->running = false;
+}
+
 static void pointer_handle_button(void *data, struct wl_pointer *wl_pointer,
 		uint32_t serial, uint32_t time, uint32_t button,
 		uint32_t button_state) {
@@ -298,6 +325,12 @@ static void keyboard_handle_keymap(void *data, struct wl_keyboard *wl_keyboard,
 	seat->xkb_state = xkb_state_new(seat->xkb_keymap);
 }
 
+static void keyboard_handle_enter(void *data, struct wl_keyboard *wl_keyboard, 
+		const uint32_t serial, struct wl_surface *surface, struct wl_array *keys) {
+	struct slurp_seat *seat = data;
+	seat->focused_surface = surface;
+}
+
 // Recompute the selection if the aspect ratio changed.
 static void recompute_selection(struct slurp_seat *seat) {
 	struct slurp_selection *current = slurp_seat_current_selection(seat);
@@ -337,6 +370,9 @@ static void keyboard_handle_key(void *data, struct wl_keyboard *wl_keyboard,
 				}
 			}
 			break;
+		case XKB_KEY_Return:
+			handle_selection_full(seat);
+			break;
 		}
 		break;
 
@@ -365,7 +401,7 @@ static void keyboard_handle_modifiers(void *data, struct wl_keyboard *wl_keyboar
 
 static const struct wl_keyboard_listener keyboard_listener = {
 	.keymap = keyboard_handle_keymap,
-	.enter = noop,
+	.enter = keyboard_handle_enter,
 	.leave = noop,
 	.key = keyboard_handle_key,
 	.modifiers = keyboard_handle_modifiers,
