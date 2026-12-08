@@ -1,0 +1,8 @@
+{
+    // Use devenv's *wrapped* clangd: it adds the Nix glibc/libc include paths
+    // (the unwrapped clang store path can't find <assert.h> etc.).
+    "clangd.path": "${workspaceFolder}/.devenv/profile/bin/clangd",
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build"
+    ]
+}
